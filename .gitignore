@@ -1,0 +1,63 @@
+# Windows and editors
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.vscode/
+.history/
+*.code-workspace
+
+# Python, Conda and Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.conda/
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local secrets
+.env
+.env.*
+!.env.example
+!.env.template
+kaggle.json
+.kaggle/
+
+# OpenCV: keep input images, cat.mp4 and duck.mp4
+/opencv/videos/out/
+/opencv/images/out/
+/opencv/videos/*_original.mp4
+
+# Downloaded datasets, caches and training outputs
+/datasets/
+.cache/
+.huggingface/
+.keras/
+runs/
+checkpoints/
+checkpoint-*/
+wandb/
+mlruns/
+lightning_logs/
+events.out.tfevents.*
+*.log
+
+# Model weights and exports
+*.pt
+*.pth
+*.ckpt
+*.ckpt.*
+*.onnx
+*.safetensors
+*.keras
+*.h5
+*.tflite
+*.engine
+pytorch_model*.bin
+
+images/
+videos/
