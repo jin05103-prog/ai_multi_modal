@@ -13,24 +13,26 @@ dependencies:
   - ipywidgets
   - widgetsnbextension
   - pip:
-      - jupyterlab-widgets
-      - tensorflow
+
 
       # CPU, MPS
       # - torch
       # - torchvision
 
+      # CUDA 저장소
+      - --extra-index-url https://download.pytorch.org/whl/cu128
       # CUDA
-      # - pytorch 
-      # - torchvision 
-      # - pytorch-cuda=12.4
+      - torch==2.10.0+cu128
+      - torchvision==0.25.0+cu128
+      - torchaudio==2.10.0+cu128
 
       # XPU
       # - pytorch-xpu
       # - torchvision
       # - intel-extension-for-pytorch
 
-      # - torchaudio
+      - jupyterlab-widgets
+      - tensorflow
       - numpy
       - pandas
       - scipy
@@ -67,6 +69,7 @@ dependencies:
       - tiktoken
       - ultralytics
       - medmnist
+      - easyocr
  
       # -------------------------------------------------------------
       # [Mecab 설치 가이드]

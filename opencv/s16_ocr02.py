@@ -1,0 +1,92 @@
+import cv2
+import pytesseract
+import easyocr
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ocr_reader = easyocr.Reader(["ko"])
+
+img_path = r"./images/car_number03.jpg"
+img = cv2.imread(img_path)
+
+if img is None:
+    raise FileNotFoundError(f"이미지를 불러올 수 없습니다. {img_path}")
+
+vis_img = img.copy()
+gray_img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# 1. 노이즈 필터
+# cv2.bilateralFilter(gray_img, 필터 크기, 색상, 공간)
+denoised_img = cv2.bilateralFilter(gray_img, 9, 75, 75)
+
+# 2. 이진화(otsu 자동 임계값 지정)
+_, binary_img = cv2.threshold(denoised_img, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+# 3. 엣지 검출
+edges = cv2.Canny(binary_img, 50, 150)
+
+ocr_imgs = [img, binary_img, edges]
+detected_license_plates = {}
+
+# 4. 반복을 돌면서 글자를 탐지하고 반환
+for ocr_img in ocr_imgs:
+
+    # bbox(좌표), text, prob(확률) = readtext()
+    detected_texts = ocr_reader.readtext(ocr_img)
+    # print("detected text", detected_texts)
+
+    for bbox, text, prob in detected_texts:
+        cleaned_text = text.strip()
+
+        # 조건에 해당하는 글자를 찾는 로직
+        # 글자가 7자 이상, 숫자가 1개 이상 포함
+        if len(cleaned_text) >= 7 and any(c.isdigit() for c in cleaned_text):
+            tl, tr, br, bl = bbox
+            tl, tr, br, bl = tuple(map(tuple, [tl, tr, br, bl]))
+
+            width = br[0] - tl[0]
+            height = br[1] - tl[1]
+
+            aspect_ratio = width / height if height > 0 else 0
+
+            print("text", text)
+            print("prob", prob)
+            print("aspect_ratio", aspect_ratio)
+            if 2.0 <= aspect_ratio <= 5.0:
+                if (
+                    cleaned_text not in detected_license_plates
+                    or detected_license_plates[cleaned_text][1] < prob
+                ):
+                    detected_license_plates[cleaned_text] = (bbox, prob)
+
+# bbox를 이미지 위에 표현
+if detected_license_plates:
+    best_text = max(
+        detected_license_plates, key=lambda x: detected_license_plates[x][1]
+    )
+
+    best_bbox, best_prob = detected_license_plates[best_text]
+    (tl, tr, br, bl) = best_bbox
+    tl = tuple(map(int, tl))
+    br = tuple(map(int, br))
+
+    cv2.rectangle(vis_img, tl, br, (0, 0, 255), 2)
+    # text_pos = (tl[0], max(tl[1] - 10, 20))
+    # cv2.putText(vis_img, best_text, text_pos, cv2.FONT_HERSHEY_COMPLEX, 1, (0, 0, 255), 2)
+
+    pil_img = Image.fromarray(cv2.cvtColor(vis_img, cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(pil_img)
+    font = ImageFont.truetype(r"C:\Windows\Fonts\malgun.ttf", 30)
+    text_pos = (tl[0], max(tl[1] - 40, 0))
+    draw.text(text_pos, best_text, font=font, fill=(255, 0, 0))
+    vis_img = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+
+else:
+    print("감지된 번호판이 없습니다")
+
+cv2.imshow("b", binary_img)
+cv2.imshow("Detected License Plates", vis_img)
+
+
+cv2.waitKey(0)
+cv2.destroyAllWindows()
