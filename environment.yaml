@@ -62,7 +62,7 @@ dependencies:
       - timm
       - hgtk
       - Korpora
-      - fasttext
+      # - fasttext
       - fasttext-wheel
       - sentencepiece
       - protobuf>=5.26.0
